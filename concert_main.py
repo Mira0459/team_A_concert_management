@@ -6,6 +6,33 @@ start_time = time.perf_counter()
 start_hour = 19
 start_minute = 0
 
+performers = [
+    {
+        "name": "SOOBIN HOANG SON",
+        "songs": "Không Xi Nhê, Giá Như, Dancing in The Dark, Vinh Quang Đang Chờ Ta",
+        "fee": "$50,000",
+        "time": "22:00 - 22:55"
+    },
+    {
+        "name": "7UPPERCUTS",
+        "songs": "Yêu, Trốn Tìm, Bài Ca Con Gà, DOPAMINE",
+        "fee": "$5,000",
+        "time": "19:00 - 19:55"
+    },
+    {
+        "name": "PHUNG KHANH LINH",
+        "songs": "Em Đau, Hôm Nay Tôi Buồn, Anh Là Thằng Tồi, Cảm Ơn Người Đã Thức Cùng Tôi",
+        "fee": "$30,000",
+        "time": "20:00 - 20:55"
+    },
+    {
+        "name": "DAM VINH HUNG",
+        "songs": "Xin Lỗi Tình Yêu, Bình Minh Sẽ Mang Em Đi, Tình Ơi Xin Ngủ Yên, Nếu Như Ta Chẳng Còn",
+        "fee": "$40,000",
+        "time": "21:00 - 21:45"
+    }
+]
+
 
 def check_timer(performer):
     elapsed = int(time.perf_counter() - start_time)
