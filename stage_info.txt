@@ -1,0 +1,3 @@
+Stage Name: Main Stage
+Capacity: 25
+Location: Outdoor Area

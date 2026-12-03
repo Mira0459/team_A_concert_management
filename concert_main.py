@@ -1,5 +1,101 @@
 import time
 
+# ----------------------------- THUY ----------------------------------------------
+
+start_time = time.perf_counter()
+start_hour = 19
+start_minute = 0
+
+
+def check_timer(performer):
+    elapsed = int(time.perf_counter() - start_time)
+    total_seconds = start_minute * 60 + elapsed
+    hours = start_hour + total_seconds // 3600
+    minutes = (total_seconds % 3600) // 60
+    seconds = total_seconds % 60
+    print(f"\nCurrent running time: {hours:02d}:{minutes:02d}:{seconds:02d}")
+    print(f"Singer {performer[minutes]} is performing...\n")
+
+def start():
+    print("========== STAGE MANAGEMENT ==========")
+    print()
+    print("1. View Stage Information")
+    print("2. Update Stage Information")
+    print("3. View Performance Schedule")
+    print("4. Assign Performer")
+    print("5. Check Stage Availability")
+    print("T. Check Running Time & Performing Singer")
+    print()
+    print("0. Exit")
+    print()
+    print("======================================")
+    return input("Select your option: ").strip().upper()
+
+def view_stage_info():
+    print("\n------------STAGE INFORMATION-----------\n")
+    with open("stage_info.txt", "r") as file:
+        stage_info = file.read()
+    print(stage_info)
+    print("\n----------------------------------------\n")
+
+def update_stage_info():
+    print("\n------------UPDATE INFORMATION-----------\n")
+    with open("stage_info.txt", "r") as file:
+        stage_info = file.readlines()
+
+    new_capacity = int(input("Enter new capacity: "))
+
+    with open("stage_info.txt", "w") as file:
+        for each_info in stage_info:
+            if each_info.startswith("Capacity:"):
+                file.write(f"Capacity: {new_capacity}\n")
+            else:
+                file.write(each_info)
+    print("\n----------------------------------------\n")
+
+def view_perfom_schedule():
+    print("\n------------SCHEDULE-----------\n")
+    with open("singer.txt", "r") as file:
+        schedule = file.read()
+    print(schedule)
+    print("\n-------------------------------\n")
+    
+def get_perform_dict ():
+
+    performer = {}
+    with open ("scan_singer.txt") as file:
+        for line in file:
+            ( key , val ) = line.split()
+            performer[int(key)] = val
+    return performer
+
+def stage_management():
+    while True:
+            choice = start()
+            
+            # Delay 1s before execute function
+            if choice in {"T", "1", "2", "3"}:
+                time.sleep(1)
+            
+            if choice == "T":
+                performer = get_perform_dict()
+                check_timer(performer)
+                
+            elif choice == "1":
+                view_stage_info()
+            elif choice == "2":
+                update_stage_info()
+                view_stage_info()
+            elif choice == "3":
+                view_perfom_schedule()
+            elif choice == "0":
+                break
+            else:
+                print("\nInvalid option. Please try again.\n")
+    
+# ----------------------------- THUY ----------------------------------------------
+
+
 def main_menu():
     print("""
                                   WELCOME TO
@@ -176,6 +272,31 @@ def get_ticket():
     else:
         print("INVALID SEAT! PLEASE SELECT A SEAT FROM THE SEAT MAP.")
             
+def performer_management():
+    while True:
+                print("""
+        ========== PERFORMER MANAGEMENT ==========
+        1 - VIEW LINEUP DETAILS (Songs, Fee, Time)
+        2 - ADD NEW PERFORMER
+        3 - REMOVE PERFORMER
+        4 - EDIT PERFORMER INFORMATION
+        5 - LOGOUT / RETURN TO MAIN MENU
+        ==========================================
+        """)
+    
+                staff_choice = input("SELECT STAFF OPTION: ")
+                if staff_choice == "1":
+                    print("\n--- CURRENT LINEUP DETAILS ---")
+    
+                    for i, p in enumerate(performers, 1):
+                        print(f"\n{i}. ARTIST: {p['name']}")
+                        print(f"   SONGS : {p['songs']}")
+                        print(f"   FEE   : ${p['fee']}")
+                        print(f"   TIME  : {p['time']}")
+                        print("-" * 40)
+    
+                    time.sleep(2)
+    
 def staff():
     print("\n========== STAFF LOGIN ==========")
 
@@ -184,30 +305,24 @@ def staff():
     if password == "tton-dangcaps1tg":
         print("\nACCESS GRANTED!")
         print("WELCOME TO STAFF MANAGEMENT SYSTEM")
+    while True:
+        print("""
+                =============== STAFF ===================
+                1 - STAGE MANAGER
+                2 - PERFORMER MANAGER
+                0 - RETURN TO MAIN MENU
+                ==========================================
+                """)
+        staff_choice = input("SELECT STAFF OPTION: ")
+        
+        if staff_choice == "1":
+            stage_management()
+        if staff_choice == "2":
+            performer_management()
+        if staff_choice == "0":
+            break
+        
 
-        while True:
-            print("""
-    ========== PERFORMER MANAGEMENT ==========
-    1 - VIEW LINEUP DETAILS (Songs, Fee, Time)
-    2 - ADD NEW PERFORMER
-    3 - REMOVE PERFORMER
-    4 - EDIT PERFORMER INFORMATION
-    5 - LOGOUT / RETURN TO MAIN MENU
-    ==========================================
-    """)
-
-            staff_choice = input("SELECT STAFF OPTION: ")
-            if staff_choice == "1":
-                print("\n--- CURRENT LINEUP DETAILS ---")
-
-                for i, p in enumerate(performers, 1):
-                    print(f"\n{i}. ARTIST: {p['name']}")
-                    print(f"   SONGS : {p['songs']}")
-                    print(f"   FEE   : ${p['fee']}")
-                    print(f"   TIME  : {p['time']}")
-                    print("-" * 40)
-
-                time.sleep(2)
                     
 def main():
     while True:
@@ -217,10 +332,8 @@ def main():
             check_ticket()
         elif choice == "2":
             get_ticket()
-        elif choice =="2":
-            get_ticket()
         elif choice == "3":
-            staff()
+            staff()  
         elif choice == "0":
             break
         
