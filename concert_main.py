@@ -298,10 +298,100 @@ def get_ticket():
             print("INVALID CONFIRMATION.")
     else:
         print("INVALID SEAT! PLEASE SELECT A SEAT FROM THE SEAT MAP.")
+
+def view_lineup(performer_list):
+    print("\n--- CURRENT LINEUP DETAILS ---")
+    if not performer_list:
+        print("NO PERFORMERS IN THE LINEUP.")
+        time.sleep(1.5)
+        return
+    
+    for i, p in enumerate(performer_list, 1):
+        print(f"\n{i}. ARTIST: {p['name']}")
+        print(f"   SONGS : {p['songs']}")
+        print(f"   FEE   : ${p['fee']}")
+        print(f"   TIME  : {p['time']}")
+        print("-" * 40)
+        time.sleep(2)
+
+def add_performer(performer_list):
+    print("\n--- ADD NEW PERFORMER ---")
+    name = input("ENTER ARTIST NAME: ").upper()
+    songs = input ("ENTER SONG LIST(separated by commas): ")
+    fee = input("ENTER CATCH/FEE (e.g., $5000): ")
+    perf_time = input("ENTER PERFORMANCE TIME (e.g., 20:00 - 20:55): ")
+    
+    new_artist = {
+        "name": name,
+        "songs": songs,
+        "fee": fee,
+        "time": perf_time
+    }
+    performer_list.append(new_artist)
+    print(f"SUCCESSFULLY ADDED {name} TO THE LINEUP.")
+    time.sleep(1.5)
+    
+def select_performer_index(performer_list, prompt_text):
+    for i, p in enumerate(performer_list, 1):
+        print(f"{i}. {p['name']}")
+        
+    try: 
+        idx = int(input(prompt_text)) - 1
+        if 0 <= idx < len(performer_list):
+            return idx
+        print("INVALID INDEX!")
+    except ValueError:
+        print("PLEASE ENTER A VALID NUMBER.")
+    return None
+
+def remove_performer(performer_list):
+    print("\n--- REMOVE PERFORMER ---")
+    if not performer_list:
+        print("NO PERFORMERS TO REMOVE.")
+        time.sleep(1.5)
+        return
+
+    rem_idx = select_performer_index(performer_list, "ENTER THE NUMBER OF THE ARTIST TO REMOVE: ")
+    if rem_idx is not None:
+        removed = performer_list.pop(rem_idx)
+        print(f"REMOVED {removed['name']} FROM THE LINEUP.")
+    time.sleep(1.5)
+
+
+def edit_performer(performer_list):
+    print("\n--- EDIT PERFORMER INFORMATION ---")
+    if not performer_list:
+        print("NO PERFORMERS TO EDIT.")
+        time.sleep(1.5)
+        return
+
+    edit_idx = select_performer_index(performer_list, "ENTER THE NUMBER OF THE ARTIST TO EDIT: ")
+    if edit_idx is not None:
+        artist = performer_list[edit_idx]
+        print(f"EDITING: {artist['name']}")
+
+        new_name = input(f"NEW NAME [{artist['name']}]: ").upper()
+        if new_name:
+            artist["name"] = new_name
+
+        new_songs = input(f"NEW SONGS [{artist['songs']}]: ")
+        if new_songs:
+            artist["songs"] = new_songs
+
+        new_fee = input(f"NEW FEE [{artist['fee']}]: ")
+        if new_fee:
+            artist["fee"] = new_fee
+
+        new_time = input(f"NEW TIME [{artist['time']}]: ")
+        if new_time:
+            artist["time"] = new_time
+
+        print("PERFORMER INFORMATION UPDATED SUCCESSFULLY!")
+    time.sleep(1.5)
             
 def performer_management():
     while True:
-                print("""
+        print("""
         ========== PERFORMER MANAGEMENT ==========
         1 - VIEW LINEUP DETAILS (Songs, Fee, Time)
         2 - ADD NEW PERFORMER
@@ -310,19 +400,23 @@ def performer_management():
         5 - LOGOUT / RETURN TO MAIN MENU
         ==========================================
         """)
-    
-                staff_choice = input("SELECT STAFF OPTION: ")
-                if staff_choice == "1":
-                    print("\n--- CURRENT LINEUP DETAILS ---")
-    
-                    for i, p in enumerate(performers, 1):
-                        print(f"\n{i}. ARTIST: {p['name']}")
-                        print(f"   SONGS : {p['songs']}")
-                        print(f"   FEE   : ${p['fee']}")
-                        print(f"   TIME  : {p['time']}")
-                        print("-" * 40)
-    
-                    time.sleep(2)
+
+        staff_choice = input("SELECT STAFF OPTION: ")
+        if staff_choice == "1":
+            view_lineup(performers)
+        elif staff_choice == "2":
+            add_performer(performers)
+        elif staff_choice == "3":
+            remove_performer(performers)
+        elif staff_choice == "4":
+            edit_performer(performers)
+        elif staff_choice == "5":
+            print("LOGGING OUT FROM PERFORMER MANAGEMENT...")
+            time.sleep(1)
+            break
+        else:
+            print("INVALID OPTION! PLEASE CHOOSE FROM 1 TO 5.")
+
     
 def staff():
     print("\n========== STAFF LOGIN ==========")
