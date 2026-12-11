@@ -1,5 +1,4 @@
 import time
-import uuid
 
 # ----------------------------- THUY ----------------------------------------------
 
@@ -33,7 +32,6 @@ performers = [
         "time": "21:00 - 21:45"
     }
 ]
-
 
 def check_timer(performer):
     elapsed = int(time.perf_counter() - start_time)
@@ -122,7 +120,6 @@ def stage_management():
                 print("\nInvalid option. Please try again.\n")
     
 # ----------------------------- THUY ----------------------------------------------
-
 def main_menu():
     print("""
                                   WELCOME TO
@@ -155,8 +152,8 @@ def check_ticket():
     
     print("\n========== CHECK TICKET ==========")
 
-    ticket = input("ENTER TICKET ID: ").upper()
-    seat = input("ENTER SEAT NUMBER: ").upper()
+    ticket = input("ENTER TICKET ID: ").upper().strip()
+    seat = input("ENTER SEAT NUMBER: ").strip().upper()
     
     print("\nCHECKING TICKET...")
     time.sleep(2)
@@ -164,7 +161,7 @@ def check_ticket():
     tickets = load_ticket ()
     
     for t in tickets:
-        if t[0].strip() == ticket and t[2].strip() == seat and t[5].strip() == "PAID":
+        if t[0].strip().upper() == ticket and t[2].strip().upper() == seat and t[5].strip().upper() == "PAID":
 
             print("\n========== TICKET VERIFIED ==========")
             print("TICKET ID:", t[0])
@@ -181,51 +178,61 @@ def check_ticket():
     print("TICKET ID OR SEAT NUMBER DOES NOT MATCH.")
     print("TICKET NOT FOUND IN DATABASE.")
     print("RETURNING TO MAIN MENU...")
+    
     time.sleep(2)
 
 def get_ticket():
+    
+    available_seats = [
+                    "A1", "A2", "A3", "A4", "A5",
+                    "B1", "B2", "B3", "B4", "B5",
+                    "C1", "C2", "C3", "C4", "C5"
+                ]
+
+    tickets = load_ticket()
+
+    sold_seat = []
+
+    for t in tickets:
+        if t[5].strip().upper() == "PAID":
+            sold_seat.append(t[2].strip().upper())
+            
+    if len(sold_seat) >= len(available_seats):
+        print("\n==============================================================\n")
+        print("             SOLD OUT! ALL SEATS ARE FULLY BOOKED.")
+        print("\n==============================================================\n")
+        print("RETURNING TO MAIN MENU...")
+        time.sleep(2)
+        return
 
     print("GET TICKET NOW")
 
     name = input("ENTER YOUR NAME: ").upper()
-    print("""==============================================================
-            
-    ---------------------------SEAT MAP---------------------------
 
-                        STAGE
+    print("""
+==============================================================
 
-    VVIP ( $99 )     A1   A2   A3   A4   A5       
-    FAN  ( $69 )     B1   B2   B3   B4   B5       
-    FUN  ( $49 )     C1   C2   C3   C4   C5       
-                                                    
+                    TICKET PRIVILEGES
 
-    ----------------------- TICKET PRIVILEGES --------------------
+--------------------------------------------------------------
 
-    VVIP - Very Important Person
-    • Exclusive event access card provided by the organizer.
-    • Receive 20 bonus points upon registration.
+VIP - Very Important Person
+• Exclusive event access card provided by the organizer.
+• Receive 20 bonus points upon registration.
 
-    FAN - Festival Fan
-    • Official event access card provided by the organizer.
-    • Receive 5 bonus points upon registration.
+FAN - Festival Fan
+• Official event access card provided by the organizer.
+• Receive 5 bonus points upon registration.
 
+FUN - Festival Explorer
+• Official event access card provided by the organizer.
+• Receive a 5% discount voucher on your first purchase at any
+  participating vendor.
 
-    FUN - Festival Explorer
-    • Official event access card provided by the organizer.
-    • Receive a 5% discount voucher on your first purchase at any
-    participating vendor.
-
-
-    ==============================================================
-    """)
+==============================================================
+""")
     
-    available_seats = [
-        {"A1": "A"}, {"A2": "A"}, {"A3": "A"}, {"A4": "A"}, {"A5": "A"},
-        {"B1", "A"}, {"B2", "A"}, {"B3", "A"}, {"B4", "A"}, {"B5", "A"},
-        {"C1", "A"}, {"C2", "A"}, {"C3", "A"}, {"C4", "A"}, {"C5", "A"}
-    ]
-    
-    tickets = load_ticket()
+    display_seats()
 
     while True:
         seat = input("Input Your Comfort Seat: ").strip().upper()
@@ -236,23 +243,38 @@ def get_ticket():
 
         tickets = load_ticket()
 
-        seat_sold = False
+        seat_sold = [
+            t[2].strip().upper()
+            for t in tickets
+            if t[5].strip().upper() == "PAID"
+        ]
 
-        for t in tickets:
-            if t[2].strip().upper() == seat:
-                seat_sold = True
-                break
-
-        if seat_sold:
-            print("\nSORRY! THIS SEAT HAS ALREADY BEEN SOLD.")
-            print("PLEASE CHOOSE ANOTHER SEAT.")
-            continue
+        if seat in seat_sold:
+            remaining = [ s for s in available_seats if s not in sold_seat]
+            print("==============================================================")
+            print("\n                     SEAT UNAVAILABLE\n")
+            print("==============================================================\n")
+            print(f"SORRY! SEAT [{seat}] HAS ALREADY BEEN SOLD.")
+            print(f"REMAINING AVAILABLE SEATS ({len(remaining)} left):")
+            print(", ".join(remaining))
+            print(" ")
+            print("==============================================================")
+            
+            retry = (input("DO YOU WANT TO CHOOSE ANOTHER SEAT? (Y/N): ").strip().upper())
+            if retry == "Y":
+                display_seats()
+                continue
+            else:
+                print(print("BOOKING CANCELLED. RETURNING TO MAIN MENU..."))
+                time.sleep(2)
+                return
         break
 
+#---------------------------------------------------
     if seat in available_seats:
         if seat.startswith("A"):
             price = 99
-            ticket_type = "VVIP"
+            ticket_type = "VIP"
             
         elif seat.startswith("B"):
             price = 69
@@ -269,7 +291,7 @@ def get_ticket():
         print("PRICE: $", price)
         print("=======================================")
         
-        confirm = input("CONFIRM YOUR SEAT? (Y/N): ").upper()
+        confirm = input("CONFIRM YOUR SEAT? (Y/N): ").strip().upper()
         payment_success = False
         
         if confirm == "Y":
@@ -367,7 +389,7 @@ def save_ticket (ticket_id, name, seat, ticket_type, price):
     
     with open("tickets.txt", "a") as file:
         
-        file.write(f"{ticket_id} | {name} | {seat} | {ticket_type} | {price} | PAID\n")
+        file.write(f"{ticket_id} | {name} | {seat} | {ticket_type} | {price} | PAID | NOT ATTENDED\n")
         
 def load_ticket():
     
@@ -377,12 +399,76 @@ def load_ticket():
         with open("tickets.txt", "r") as file:
             for line in file:
                 data = line.strip().split("|")
-                if len(data) == 6:
+                if len(data) == 7:
                     tickets.append(data)
     except FileNotFoundError:
         pass
     return tickets
+
+def update_attended(ticket_id, seat, new_status = "ATTENDED"):
+    tickets = load_ticket()
+    update = False
+    
+    for t in tickets:
+        if t[0] == ticket_id and t[2] == seat and t[5].upper() == "PAID":
+            t[6] = new_status
+            updated = True
+            break
         
+    if updated:
+        with open("tickets.txt", "w") as file:
+            for t in tickets:
+                file.write(
+                    f"{t[0]} | {t[1]} | {t[2]} | {t[3]} | {t[4]} | {t[5]} | {t[6]}\n"
+                )
+    return updated
+
+def display_seats():
+    
+    available_seats = [
+                    "A1", "A2", "A3", "A4", "A5",
+                    "B1", "B2", "B3", "B4", "B5",
+                    "C1", "C2", "C3", "C4", "C5"
+                ]
+    
+    tickets = load_ticket()
+    
+    sold_seat = []
+    
+    for t in tickets:
+        if t[5].strip().upper() == "PAID":
+            sold_seat.append(t[2].strip().upper())
+            
+    print("                     SEAT AVAILABILITY                     ")
+    print("\n--------------------------------------------------------------\n")
+    
+
+    for row in ["A", "B", "C"]:
+        
+        if row == "A":
+            ticket_type = "VIP"
+        elif row == "B":
+            ticket_type = "FAN"
+        else:
+            ticket_type = "FUN"
+
+        seat_line = row + " (" + ticket_type + "): "
+
+        for i in range(1, 6):
+            seat = row + str(i)
+
+            if seat in sold_seat:
+                seat_line += "[XX] "
+            else:
+                seat_line += f"[{seat}] "
+
+        print(seat_line.center(62))
+
+        print()
+    print("--------------------------------------------------------------\n")
+    print("              [A1] = AVAILABLE     [XX] = SOLD\n")
+    print("==============================================================\n")
+            
 #----------------------------------------------------------------------------------------------------------------------------------------------
 
 def view_lineup(performer_list):
@@ -443,7 +529,6 @@ def remove_performer(performer_list):
         print(f"REMOVED {removed['name']} FROM THE LINEUP.")
     time.sleep(1.5)
 
-
 def edit_performer(performer_list):
     print("\n--- EDIT PERFORMER INFORMATION ---")
     if not performer_list:
@@ -503,7 +588,6 @@ def performer_management():
         else:
             print("INVALID OPTION! PLEASE CHOOSE FROM 1 TO 5.")
 
-    
 def staff():
     print("\n========== STAFF LOGIN ==========")
 
@@ -528,9 +612,7 @@ def staff():
             performer_management()
         if staff_choice == "0":
             break
-        
-
-                    
+                          
 def main():
     while True:
         main_menu()
@@ -543,7 +625,6 @@ def main():
             staff()  
         elif choice == "0":
             break
-
-        
+     
 if __name__ == "__main__":
     main()
