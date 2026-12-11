@@ -124,12 +124,12 @@ def remove_stage(stage_list, name):
         if stage["Stage Name"].lower() == name:
             stage_list.remove(stage)
 
-def view_perfom_schedule():
+def view_perfom_schedule(performers):
     print("\n------------SCHEDULE-----------\n")
-    with open("singer.txt", "r") as file:
-        schedule = file.read()
-    print(schedule)
-    print("\n-------------------------------\n")
+    for performer in performers:
+        print(f"Name: {performer['name']}")
+        print(f"Time: {performer['time']}")
+        print("----------------------")
     
 def get_perform_dict ():
 
@@ -149,7 +149,7 @@ def stage_management(performers):
                 time.sleep(1)
             
             if choice == "T":
-                #performers = get_perform_dict()
+    
                 check_timer(performers)
                 
             elif choice == "1":
@@ -158,7 +158,7 @@ def stage_management(performers):
                 update_stage(stage_list)
             
             elif choice == "3":
-                view_perfom_schedule()
+                view_perfom_schedule(performers)
             
             #elif choice == "4":
             
@@ -168,7 +168,7 @@ def stage_management(performers):
             else:
                 print("\nInvalid option. Please try again.\n")
     
-# ----------------------------- THUY ----------------------------------------------
+# ----------------------------- TON ----------------------------------------------
 
 def main_menu():
     print("""
@@ -222,6 +222,7 @@ def check_ticket():
             print("STATUS: VALID")
             print("WELCOME TO YEAR END FESTIVAL 2026!")
             print("=====================================")
+            
             return
 
     print("\nINVALID TICKET!")
@@ -430,7 +431,7 @@ def load_ticket():
         pass
     return tickets
         
-#----------------------------------------------------------------------------------------------------------------------------------------------
+#----------------------------------  HOANG ------------------------------------------------------------------------------------------------------------
 
 def view_lineup(performer_list):
     print("\n--- CURRENT LINEUP DETAILS ---")
