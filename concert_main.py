@@ -12,37 +12,53 @@ performers = [
         "name": "SOOBIN HOANG SON",
         "songs": "Không Xi Nhê, Giá Như, Dancing in The Dark, Vinh Quang Đang Chờ Ta",
         "fee": "$50,000",
-        "time": "22:00 - 22:55"
+        "time": "22:00 - 22:55",
+        22: "SOOBIN HOANG SON",
     },
     {
         "name": "7UPPERCUTS",
         "songs": "Yêu, Trốn Tìm, Bài Ca Con Gà, DOPAMINE",
         "fee": "$5,000",
-        "time": "19:00 - 19:55"
+        "time": "19:00 - 19:55",
+        19: "7UPPERCUTS",
     },
     {
         "name": "PHUNG KHANH LINH",
         "songs": "Em Đau, Hôm Nay Tôi Buồn, Anh Là Thằng Tồi, Cảm Ơn Người Đã Thức Cùng Tôi",
         "fee": "$30,000",
-        "time": "20:00 - 20:55"
+        "time": "20:00 - 20:55",
+        20: "PHUNG KHANH LINH",
     },
     {
         "name": "DAM VINH HUNG",
         "songs": "Xin Lỗi Tình Yêu, Bình Minh Sẽ Mang Em Đi, Tình Ơi Xin Ngủ Yên, Nếu Như Ta Chẳng Còn",
         "fee": "$40,000",
-        "time": "21:00 - 21:45"
+        "time": "21:00 - 21:45",
+        21: "DAM VINH HUNG",
     }
 ]
 
+stage_list = [
+    {"Stage Name": "Main Stage",
+     "Capacity": 25,
+     "Location": "Outdoor Area", }
+]
 
-def check_timer(performer):
+def check_timer(performers):
     elapsed = int(time.perf_counter() - start_time)
     total_seconds = start_minute * 60 + elapsed
     hours = start_hour + total_seconds // 3600
     minutes = (total_seconds % 3600) // 60
     seconds = total_seconds % 60
     print(f"\nCurrent running time: {hours:02d}:{minutes:02d}:{seconds:02d}")
-    print(f"Singer {performer[minutes]} is performing...\n")
+    
+    for performer in performers:
+        if hours in performer:
+            print(f"Singer {performer[hours]} is performing...")
+            singer_found = True
+            break
+    if not singer_found:
+        print("NO PERFORMANCE RIGHT NOW")
 
 def start():
     print("========== STAGE MANAGEMENT ==========")
@@ -50,8 +66,7 @@ def start():
     print("1. View Stage Information")
     print("2. Update Stage Information")
     print("3. View Performance Schedule")
-    print("4. Assign Performer")
-    print("5. Check Stage Availability")
+    print("4. Check Stage Attendance")
     print("T. Check Running Time & Performing Singer")
     print()
     print("0. Exit")
@@ -59,27 +74,55 @@ def start():
     print("======================================")
     return input("Select your option: ").strip().upper()
 
-def view_stage_info():
-    print("\n------------STAGE INFORMATION-----------\n")
-    with open("stage_info.txt", "r") as file:
-        stage_info = file.read()
-    print(stage_info)
-    print("\n----------------------------------------\n")
+def view_stage_info(stage_list):
+    count_stage = 0
+    print("\n------------LIST OF STAGE-----------\n")
+    for stage in stage_list:
+        count_stage += 1
+        print(f"------STAGE #{count_stage} ------")
+        for key, value in stage.items():
+            print(f"{key}: {value}")
+        print("---------------------------------")
 
-def update_stage_info():
-    print("\n------------UPDATE INFORMATION-----------\n")
-    with open("stage_info.txt", "r") as file:
-        stage_info = file.readlines()
 
-    new_capacity = int(input("Enter new capacity: "))
-
-    with open("stage_info.txt", "w") as file:
-        for each_info in stage_info:
-            if each_info.startswith("Capacity:"):
-                file.write(f"Capacity: {new_capacity}\n")
-            else:
-                file.write(each_info)
-    print("\n----------------------------------------\n")
+def input_update_stage():
+    print("========== UPDATE STAGE ==========")
+    print()
+    print("1. Add stage")
+    print("2. Remove stage")
+    print("0. Exit")
+    print()
+    print("======================================")
+    return input("Select your option: ").strip().upper()
+def update_stage (stage_list):
+    choice = input_update_stage()
+    while True:
+        if choice == "1":
+            print("----- ENTER STAGE INFORMATION -----")
+            name_add = input("Stage Name: ").strip()
+            capacity_add = input("Capacity: ").strip()
+            location_add = input("Location: ").strip()
+            add_stage(stage_list, name_add, capacity_add, location_add)
+            print("----- Add stage successfully ! ------")
+            break
+        elif choice == "2":
+            view_stage_info(stage_list)
+            print("----- ENTER STAGE NAME TO REMOVE -----")
+            name_rm = input("Name to remove: ").strip().lower()
+            remove_stage(stage_list, name_rm)
+            print("----- Remove stage successfully ! ------")
+            view_stage_info(stage_list)
+            break
+        elif choice == "0":
+            break
+        
+def add_stage(stage_list, name, capacity, location):
+    new_stage = {"Stage Name": name, "Capacity": capacity, "Location": location}
+    stage_list.append(new_stage)
+def remove_stage(stage_list, name):
+    for stage in stage_list[:]:
+        if stage["Stage Name"].lower() == name:
+            stage_list.remove(stage)
 
 def view_perfom_schedule():
     print("\n------------SCHEDULE-----------\n")
@@ -97,7 +140,7 @@ def get_perform_dict ():
             performer[int(key)] = val
     return performer
 
-def stage_management():
+def stage_management(performers):
     while True:
             choice = start()
             
@@ -106,16 +149,20 @@ def stage_management():
                 time.sleep(1)
             
             if choice == "T":
-                performer = get_perform_dict()
-                check_timer(performer)
+                #performers = get_perform_dict()
+                check_timer(performers)
                 
             elif choice == "1":
-                view_stage_info()
+                view_stage_info(stage_list)
             elif choice == "2":
-                update_stage_info()
-                view_stage_info()
+                update_stage(stage_list)
+            
             elif choice == "3":
                 view_perfom_schedule()
+            
+            #elif choice == "4":
+            
+                
             elif choice == "0":
                 break
             else:
@@ -560,7 +607,7 @@ def performer_management():
             print("INVALID OPTION! PLEASE CHOOSE FROM 1 TO 7.")
 
     
-def staff():
+def staff(performers):
     print("\n========== STAFF LOGIN ==========")
 
     password = input("ENTER STAFF PASSWORD: ")
@@ -579,7 +626,7 @@ def staff():
         staff_choice = input("SELECT STAFF OPTION: ")
         
         if staff_choice == "1":
-            stage_management()
+            stage_management(performers)
         if staff_choice == "2":
             performer_management()
         if staff_choice == "0":
@@ -595,7 +642,7 @@ def main():
         elif choice == "2":
             get_ticket()
         elif choice == "3":
-            staff()  
+            staff(performers)  
         elif choice == "0":
             break
 
