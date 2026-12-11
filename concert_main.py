@@ -485,6 +485,30 @@ def display_seats():
     print("\n--------------------------------------------------------------\n")
     
 
+def update_ticket_file(tickets):
+    with open("tickets.txt", "w") as file:
+        for t in tickets:
+            file.write(" | ".join(t) + "\n")
+def display_seats():
+    
+    available_seats = [
+                    "A1", "A2", "A3", "A4", "A5",
+                    "B1", "B2", "B3", "B4", "B5",
+                    "C1", "C2", "C3", "C4", "C5"
+                ]
+    
+    tickets = load_ticket()
+    
+    sold_seat = []
+    
+    for t in tickets:
+        if t[5].strip().upper() == "PAID":
+            sold_seat.append(t[2].strip().upper())
+            
+    print("                     SEAT AVAILABILITY                     ")
+    print("\n--------------------------------------------------------------\n")
+    
+
     for row in ["A", "B", "C"]:
         
         if row == "A":
@@ -509,9 +533,7 @@ def display_seats():
         print()
     print("--------------------------------------------------------------\n")
     print("              [A1] = AVAILABLE     [XX] = SOLD\n")
-    print("==============================================================\n")
-            
-        
+    print("==============================================================\n")        
 #----------------------------------  HOANG ------------------------------------------------------------------------------------------------------------
 
 def view_lineup(performer_list):
