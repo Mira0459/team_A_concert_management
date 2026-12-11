@@ -398,7 +398,7 @@ def staff(performers):
         
 
                     
-def main(performers):
+def main():
     while True:
         main_menu()
         choice = input("ENTER NUMBER TO SELECT AN OPTION: ")
@@ -412,4 +412,4 @@ def main(performers):
             break
         
 if __name__ == "__main__":
-    main(performers)
+    main()
