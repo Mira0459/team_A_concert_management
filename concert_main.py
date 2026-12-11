@@ -498,6 +498,7 @@ def update_ticket_file(tickets):
     with open("tickets.txt", "w") as file:
         for t in tickets:
             file.write(" | ".join(t) + "\n")
+            
 def display_seats():
     
     available_seats = [
