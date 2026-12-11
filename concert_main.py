@@ -73,7 +73,6 @@ def start():
     print("======================================")
     return input("Select your option: ").strip().upper()
 
-
 def view_stage_info(stage_list):
     count_stage = 0
     print("\n------------LIST OF STAGE-----------\n")
@@ -83,6 +82,8 @@ def view_stage_info(stage_list):
         for key, value in stage.items():
             print(f"{key}: {value}")
         print("---------------------------------")
+
+
 def input_update_stage():
     print("========== UPDATE STAGE ==========")
     print()
@@ -112,7 +113,8 @@ def update_stage (stage_list):
             view_stage_info(stage_list)
             break
         elif choice == "0":
-            break     
+            break
+        
 def add_stage(stage_list, name, capacity, location):
     new_stage = {"Stage Name": name, "Capacity": capacity, "Location": location}
     stage_list.append(new_stage)
@@ -126,7 +128,8 @@ def view_perfom_schedule(performers):
     for performer in performers:
         print(f"Name: {performer['name']}")
         print(f"Time: {performer['time']}")
-        print("----------------------")    
+        print("----------------------")
+    
 def get_perform_dict ():
 
     performer = {}
@@ -136,32 +139,12 @@ def get_perform_dict ():
             performer[int(key)] = val
     return performer
 
-def show_attended():
-    count = 0
-    print("\n-----LIST OF ATTENDEES -----\n")
-    with open("tickets.txt", "r") as file:
-        for line in file:
-            info = line.strip().split("|")
-            
-           
-            if len(info) == 7 and info[-1].strip().lower() == "attended":
-                count += 1
-                name = info[1].strip()
-                seat = info[2].strip()
-                rank = info[3].strip()
-                status = info[-1].strip()
-                print(f"{name} | {seat} | {rank} | {status}")
-           
-    print(f"\n----- TOTAL [{count}] ATTENDEES -----\n")
-            
-            
-                
 def stage_management(performers):
     while True:
             choice = start()
             
             # Delay 1s before execute function
-            if choice in {"T", "1", "2", "3", "4"}:
+            if choice in {"T", "1", "2", "3"}:
                 time.sleep(1)
             
             if choice == "T":
@@ -176,14 +159,14 @@ def stage_management(performers):
             elif choice == "3":
                 view_perfom_schedule(performers)
             
-            elif choice == "4":
-                show_attended()
-         
+            #elif choice == "4":
+            
+                
             elif choice == "0":
                 break
             else:
                 print("\nInvalid option. Please try again.\n")
-
+    
 # ----------------------------- TON ----------------------------------------------
 
 def main_menu():
@@ -238,9 +221,6 @@ def check_ticket():
             print("STATUS: VALID")
             print("WELCOME TO YEAR END FESTIVAL 2026!")
             print("=====================================")
-            
-            # UPDATE ATTENDANCE
-            update_attended(ticket, seat)
             
             return
 
@@ -461,43 +441,29 @@ def save_ticket (ticket_id, name, seat, ticket_type, price):
         
         file.write(f"{ticket_id} | {name} | {seat} | {ticket_type} | {price} | PAID | NOT ATTENDED\n")
         
-
 def load_ticket():
+    
     tickets = []
-
+    
     try:
         with open("tickets.txt", "r") as file:
             for line in file:
-                data = [item.strip() for item in line.strip().split("|")]
-
+                data = line.strip().split("|")
                 if len(data) == 7:
                     tickets.append(data)
-
     except FileNotFoundError:
         pass
-
     return tickets
-
 
 def update_attended(ticket_id, seat, new_status = "ATTENDED"):
     tickets = load_ticket()
-    updated = False
+    update = False
     
     for t in tickets:
-        if t[0] == ticket_id and t[2] == seat and t[5].upper() == "PAID" and t[6].upper() == "NOT ATTENDED":
+        if t[0] == ticket_id and t[2] == seat and t[5].upper() == "PAID":
             t[6] = new_status
             updated = True
             break
-    
-    if updated:
-        update_ticket_file(tickets)
-    
-    return updated
-
-def update_ticket_file(tickets):
-    with open("tickets.txt", "w") as file:
-        for t in tickets:
-            file.write(" | ".join(t) + "\n")
         
 #----------------------------------  HOANG ------------------------------------------------------------------------------------------------------------
 
