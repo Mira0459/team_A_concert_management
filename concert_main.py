@@ -735,6 +735,336 @@ def staff(performers):
         if staff_choice == "0":
             break
         
+#-----------------------------  LOC ------------------------------------------------------------------------------------------------------------
+def menu (main_crew, snack_drinks, merch,cart): # show the menu 
+ 
+    while True:   
+        print("""
+            ========================================
+                            MENU
+            ========================================
+            1. Main Crew
+            2. Snacks & Drinks
+            3. Merchandise
+            4. View your cart
+            0. Go outside
+            ========================================
+                                                        
+                  """) 
+        choice = input("Select an option: ")
+        
+        if choice == "1":
+            main_crew_menu(main_crew, cart)
+        elif choice == "2":
+            snack_drink_menu(snack_drinks,cart)
+        elif choice == "3":
+            merchandise(merch, cart)
+        elif choice == "4":
+            view_cart(cart)
+        elif choice == "0":
+            break
+        else:
+            print("Not Exist.")    
+    
+    
+
+
+def food_data():
+    main_crew = {
+        "Pizza": {"Price": 5, "Quantity": 50},
+        "Salad": {"Price": 3, "Quantity": 50}
+    }
+
+    snack_drinks = {
+        "Chips": {"Price": 2.5, "Quantity": 50},
+        "Fresh-fruit": {"Price": 2, "Quantity": 50},
+        "Coffee/tea": {"Price": 3, "Quantity": 50}
+    }
+
+    merch = {
+        "Bag": {"Price": 1.2, "Quantity": 50},
+        "T-Shirt": {"Price": 8, "Quantity": 50},
+        "Cap": {"Price": 10, "Quantity": 50}
+    }
+
+    return main_crew, snack_drinks, merch
+
+def snack_drink_menu(snack_drinks, cart): #show the product and information about snack and drink
+    chips = snack_drinks["Chips"]
+    fruit = snack_drinks["Fresh-fruit"]
+    drinks = snack_drinks["Coffee/tea"]
+    while True:
+        print(f"""
+            ================ MAIN CREW MENU ================
+    
+            1. Chips                - {chips["Price"]}$
+            2. Fresh fruit          - {fruit["Price"]}$
+            3. Coffee /  Tea        - {drinks["Price"]}$  
+            4. Exit  
+    
+            =================================================
+            """)
+        choice = input("Choose the number: ")
+        if choice == "1":
+            data = chips
+            product_name = "Chips"  
+        elif choice == "2":
+            data = fruit 
+            product_name = "Fresh-fruit"
+        elif choice == "3":
+            data = drinks
+            product_name = "Coffee/tea"
+        elif choice == "4":
+            print("\nReturning to Main Menu...\n")
+            time.sleep(1)
+            return
+        else:
+            print("Invalid data! Please try again")
+            
+        check_quantity(data,product_name,cart)
+
+def merchandise(merch, cart):  #show the prouct
+    bag = merch["Bag"]
+    shirt = merch["T-Shirt"]
+    cap = merch["Cap"]
+   
+    while True:
+        print(f"""
+                ================ MAIN CREW MENU ================
+        
+                1. Bag      - {bag["Price"]}$
+                2. T-Shirt  - {shirt["Price"]}$
+                3. Cap      - {cap["Price"]}$  
+                4. Exit  
+        
+                =================================================
+                """)
+        
+        choice = input ("Hi! What's merchandise you would like to buy? : ")
+    
+        if choice == "1":
+            data = bag 
+            product_name = "Bag"      
+        elif choice == "2":
+            data = shirt
+            product_name = "T-Shirt"
+        elif choice == "3":
+            data = cap
+            product_name = "Cap"
+        elif choice == "4": 
+            print("\nReturning to Main Menu...\n") 
+            time.sleep(1)  
+            return
+        else:
+            print("Invalid data! Please try again")
+            
+        check_quantity(data,product_name,cart)
+
+    
+def main_crew_menu(main_crew,cart): #show the main
+    pizza = main_crew["Pizza"]
+    salad = main_crew["Salad"]
+    while True:
+        print(f"""
+        ================ MAIN CREW MENU ================
+
+        1. Pizza       - {pizza["Price"]}$
+        2. Salad       - {salad["Price"]}$
+        3. Exit
+
+        =================================================
+        """)
+        choice = input ("Hi! What would you like today? : ")
+        
+        if choice == "1":
+            data = pizza 
+            product_name = "Pizza"    
+        elif choice == "2":
+            data = salad  
+            product_name = "Salad"
+        elif choice == "3":
+            print("\nReturning to Main Menu...\n")
+            time.sleep(1)
+            return
+        else:
+            print("Invalid data! Please try again")
+        
+        check_quantity(data, product_name, cart) 
+
+        
+     
+def check_quantity(product, product_name,cart):
+    print(f"\nProduct: {product_name}")
+    print(f"Price: {product['Price']} $")
+    print(f"Available quantity: {product['Quantity']}")
+    while True:
+        try:
+            amount = int(input("How many would you like to buy: "))
+            if amount <= 0:
+                print("Invalid amount!")
+            elif amount > product["Quantity"]:
+                print("Sorry, we don't have enough stock...")
+            else:
+                product["Quantity"] -= amount 
+                name = product_name
+            
+            # Add product to cart or Update quant
+                if name in cart:
+                    cart[name]["Quantity"] += amount
+                else:
+                    cart[name] = {
+                        "Price": product["Price"],
+                        "Quantity": amount
+                    }
+
+                print("\nProduct added to cart! Returning to menu...\n")
+                time.sleep(1)
+                break
+        except ValueError:
+            print("Please enter a valid number.")
+
+def checkout(cart):
+
+    if not cart:
+        print("Your cart is empty!")
+        return
+
+    confirm = input("Confirm payment? (Y/N): ").upper()
+
+    if confirm == "Y":
+
+        while True:
+            print("""
+            ======== PAYMENT METHOD ========
+            1. Cash
+            2. Card
+            3. Cancel payment
+            =================================
+            """)
+
+            payment = input("Choose payment method: ")
+
+            if payment == "1":
+                method = "Cash"
+                break
+
+            elif payment == "2":
+                method = "Card"
+                break
+
+            elif payment == "3":
+                print("Payment cancelled.")
+                return
+
+            else:
+                print("Invalid choice!")
+
+        # Print receipt
+        print("\n")
+        print("=" * 45)
+        print("              PAYMENT RECEIPT")
+        print("=" * 45)
+        print(f"Payment method: {method}")
+        print("-" * 45)
+        print(f"{'Product':<18}{'Qty':<8}{'Price':<10}")
+        print("-" * 45)
+
+        total = 0
+
+        for name, item in cart.items():
+
+            price = item["Price"]
+            quantity = item["Quantity"]
+            subtotal = price * quantity
+
+            print(f"{name:<18}{quantity:<8}{price:<10}")
+            total += subtotal
+
+        print("-" * 45)
+        print(f"TOTAL PAYMENT: {total} VND")
+        print("=" * 45)
+        print("       THANK YOU FOR YOUR PURCHASE!")
+        print("=" * 45)
+
+        print("Payment successful!")
+
+        cart.clear()
+
+    elif confirm == "N":
+        print("Payment cancelled.")
+
+    else:
+        print("Invalid choice!")
+    
+def view_cart(cart):
+
+    if not cart:
+        print("Your cart is empty!")
+        return
+
+    total = 0
+
+    print("\n========== YOUR CART ==========")
+
+    for products, item in cart.items():
+
+        price = item["Price"]
+        quantity = item["Quantity"]
+        subtotal = price * quantity
+
+        print(f"\nProduct: {products}")
+        print(f"Quantity: {quantity}")
+        print(f"Price: {price} VND")
+        print(f"Subtotal: {subtotal} VND")
+
+        total += subtotal
+
+    print("-----------------------------")
+    print(f"TOTAL: {total} VND")
+    print("=============================")
+
+    while True:
+        print("""
+        1. Pay now
+        2. Keep shopping
+        """)
+
+        choice = input("Choose your option: ")
+
+        if choice == "1":
+            checkout(cart)
+            return
+
+        elif choice == "2":
+            print("Returning to shopping...")
+            return
+
+        else:
+            print("Invalid choice!")
+def vendor_management():
+    
+    main_crew, snack_drinks, merch= food_data()
+    
+    cart ={}
+    while True:
+        print( """
+                =============== WELCOME TO VENDOR ================
+                --------------------------------------------------
+                  | 1. MENU | 2. Your Cart | 3. Enter the show | 
+                --------------------------------------------------
+                ==================================================
+                  """)
+        
+        choice = input("Select your choice: ")
+        
+        if choice == "1":
+            menu(main_crew, snack_drinks, merch,cart)
+        elif choice == "2":
+            view_cart(cart)
+        #elif choice == "3":
+            #enter_the_show()
+
+#---------------------------------------------------------------------------------------------------------------------------------------------
 
 def main():
     while True:
@@ -745,7 +1075,9 @@ def main():
         elif choice == "2":
             get_ticket()
         elif choice == "3":
-            staff(performers)  
+            staff(performers)
+        elif choice == "4":
+            vendor_management()  
         elif choice == "0":
             break
      
