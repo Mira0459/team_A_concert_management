@@ -186,7 +186,10 @@ def main_menu():
     
     """)
     print("    |                    |                      |                   |")
-    print("    |  1 - CHECK TICKET  |  2 - GET TICKET NOW  |     3 - STAFF     |")
+    print("    |  1 - CHECK TICKET  |  2 - GET TICKET NOW  |     3 - VENDOR    |")
+    print("    |                    |                      |                   |")
+    print("    |                    |                      |                   |")
+    print("    |     4 - STAFF      |   5 - END THE SHOW   |     0 - EXIT      |")
     print("    |                    |                      |                   |")
         
     print()
@@ -222,7 +225,18 @@ def check_ticket():
             print("WELCOME TO YEAR END FESTIVAL 2026!")
             print("=====================================")
             
-            return
+            # Update attendance
+            update_attended(ticket, seat, new_status = "ATTENDED")
+            time.sleep(1)
+            print()
+            print("0. Return to Main Menu")
+            print("1. Go to Vendor")
+            choice = int(input("Select an option: "))
+            
+            if choice == 0:
+                return
+            if choice == 1:
+                vendor_management()
 
     print("\nINVALID TICKET!")
     print("TICKET ID OR SEAT NUMBER DOES NOT MATCH.")
@@ -448,22 +462,28 @@ def load_ticket():
     try:
         with open("tickets.txt", "r") as file:
             for line in file:
-                data = line.strip().split("|")
+                data = [item.strip() for item in line.strip().split("|")]
                 if len(data) == 7:
                     tickets.append(data)
     except FileNotFoundError:
         pass
     return tickets
 
-def update_attended(ticket_id, seat, new_status = "ATTENDED"):
+def update_attended(ticket_id, seat, new_status="ATTENDED"):
     tickets = load_ticket()
-    update = False
-    
+    updated = False
+
     for t in tickets:
-        if t[0] == ticket_id and t[2] == seat and t[5].upper() == "PAID":
+        if (t[0].strip().upper() == ticket_id.strip().upper()
+            and t[2].strip().upper() == seat.strip().upper()
+            and t[5].strip().upper() == "PAID"):
+
             t[6] = new_status
             updated = True
             break
+
+    if updated:
+        update_ticket_file(tickets)
         
 def display_seats():
     
@@ -1076,9 +1096,11 @@ def main():
         elif choice == "2":
             get_ticket()
         elif choice == "3":
-            staff(performers)
+            print("==== Please show your Ticket before entering Vendor ... ===")
+            time.sleep(1)
+            check_ticket()      
         elif choice == "4":
-            vendor_management()  
+            staff(performers)
         elif choice == "0":
             break
      
