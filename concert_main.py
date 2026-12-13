@@ -43,21 +43,29 @@ stage_list = [
      "Location": "Outdoor Area", }
 ]
 
+vendor_list = [ "main_crew", "snack&drinks", "merchandise"]
+
 def check_timer(performers):
     elapsed = int(time.perf_counter() - start_time)
     total_seconds = start_minute * 60 + elapsed
     hours = start_hour + total_seconds // 3600
     minutes = (total_seconds % 3600) // 60
     seconds = total_seconds % 60
-    print(f"\nCurrent running time: {hours:02d}:{minutes:02d}:{seconds:02d}")
+    
+    print("\n========== CHECKING .... =========")
+    time.sleep(1)
+    print(f"\nCURRENT TIME:     [ {hours:02d}:{minutes:02d}:{seconds:02d} ]")
     
     for performer in performers:
         if hours in performer:
-            print(f"Singer {performer[hours]} is performing...")
+            print(f"PERFORMER:        [ {performer[hours]} ] is performing...")
             singer_found = True
             break
     if not singer_found:
         print("NO PERFORMANCE RIGHT NOW")
+    
+    print("\n========== RETURNING .... =========")
+    time.sleep(1)
 
 def start():
     print("========== STAGE MANAGEMENT ==========")
@@ -186,10 +194,10 @@ def main_menu():
     
     """)
     print("    |                    |                      |                   |")
-    print("    |  1 - CHECK TICKET  |  2 - GET TICKET NOW  |     3 - VENDOR    |")
+    print("    |  1 - CHECK TICKET  | 2 - GET TICKET NOW   |     3 - VENDOR    |")
     print("    |                    |                      |                   |")
     print("    |                    |                      |                   |")
-    print("    |     4 - STAFF      |   5 - END THE SHOW   |     0 - EXIT      |")
+    print("    |     4 - STAFF      | 5 - ENTER THE SHOW   |     0 - END       |")
     print("    |                    |                      |                   |")
         
     print()
@@ -231,12 +239,20 @@ def check_ticket():
             print()
             print("0. Return to Main Menu")
             print("1. Go to Vendor")
-            choice = int(input("Select an option: "))
-            
-            if choice == 0:
-                return
-            if choice == 1:
-                vendor_management()
+            print("2. Enter the Show")
+
+            choice = input("Select an option: ")
+
+            signal = None
+
+            if choice == "0":
+                return "MAIN"
+
+            elif choice == "1":
+                return vendor_management()
+
+            elif choice == "2":
+                return enter_the_show()
 
     print("\nINVALID TICKET!")
     print("TICKET ID OR SEAT NUMBER DOES NOT MATCH.")
@@ -570,8 +586,10 @@ def view_lineup(performer_list):
         print(f"   FEE   : {p['fee']}")
         print(f"   TIME  : {p['time']}")
         print("-" * 40)
-
-    time.sleep(2)
+        
+    print("======= RETURNING TO MENU .... ========")
+    time.sleep(1)
+    
 
 
 def add_performer(performer_list):
@@ -671,6 +689,7 @@ def calculate_total_fee(performer_list):
     else:
         print(f"TOTAL FEE FOR {len(performer_list)} PERFORMERS: ${total:,.2f}")
     time.sleep(2)
+    return total
 
 
 def parse_start_time(time_str):
@@ -720,7 +739,7 @@ def performer_management():
         elif staff_choice == "4":
             edit_performer(performers)
         elif staff_choice == "5":
-            calculate_total_fee(performers)
+            fee = calculate_total_fee(performers)
         elif staff_choice == "6":
             sort_lineup_by_time(performers)
         elif staff_choice == "7":
@@ -757,7 +776,7 @@ def staff(performers):
             break
         
 #-----------------------------  LOC ------------------------------------------------------------------------------------------------------------
-def menu (main_crew, snack_drinks, merch,cart): # show the menu 
+def menu (main_crew, snack_drinks, merch,all_product,cart): # show the menu 
  
     while True:   
         print("""
@@ -781,7 +800,7 @@ def menu (main_crew, snack_drinks, merch,cart): # show the menu
         elif choice == "3":
             merchandise(merch, cart)
         elif choice == "4":
-            view_cart(cart)
+            view_cart(cart, all_product)
         elif choice == "0":
             break
         else:
@@ -944,7 +963,9 @@ def check_quantity(product, product_name,cart):
         except ValueError:
             print("Please enter a valid number.")
 
-def checkout(cart):
+# SALE'S dict to control sales's data
+sales = {}
+def checkout(cart,sales):
 
     if not cart:
         print("Your cart is empty!")
@@ -1000,6 +1021,14 @@ def checkout(cart):
 
             print(f"{name:<18}{quantity:<8}{price:<10}")
             total += subtotal
+            
+            # Update sales's data
+            if name not in sales:
+                sales[name] = {"quantity": 0, "sale": 0}
+            sales[name]["quantity"] += quantity
+            sales[name]["sale"] += subtotal
+            
+    
 
         print("-" * 45)
         print(f"TOTAL PAYMENT: {total} VND")
@@ -1009,6 +1038,7 @@ def checkout(cart):
 
         print("Payment successful!")
 
+        store_sales_data(sales)
         cart.clear()
 
     elif confirm == "N":
@@ -1016,8 +1046,8 @@ def checkout(cart):
 
     else:
         print("Invalid choice!")
-    
-def view_cart(cart):
+  
+def view_cart(cart, all_product):
 
     if not cart:
         print("Your cart is empty!")
@@ -1035,58 +1065,184 @@ def view_cart(cart):
 
         print(f"\nProduct: {products}")
         print(f"Quantity: {quantity}")
-        print(f"Price: {price} VND")
-        print(f"Subtotal: {subtotal} VND")
+        print(f"Price: {price} $")
+        print(f"Subtotal: {subtotal} $")
 
         total += subtotal
 
     print("-----------------------------")
-    print(f"TOTAL: {total} VND")
+    print(f"TOTAL: {total} $")
     print("=============================")
 
     while True:
         print("""
         1. Pay now
         2. Keep shopping
+        3. Clear cart
         """)
 
         choice = input("Choose your option: ")
 
         if choice == "1":
-            checkout(cart)
+            checkout(cart,sales)
             return
 
         elif choice == "2":
             print("Returning to shopping...")
+            return
+        
+        elif choice == "3":
+            for name, item in cart.items():
+                for category in all_product:
+                    if name in category:
+                        category[name]["Quantity"] += item["Quantity"]
+                        break
+
+            cart.clear()
+            print("Cart cleared! Stock restored.")
             return
 
         else:
             print("Invalid choice!")
 def vendor_management():
     
-    main_crew, snack_drinks, merch= food_data()
+    all_product = food_data()
+    main_crew, snack_drinks, merch = all_product
     
     cart ={}
     while True:
         print( """
-                =============== WELCOME TO VENDOR ================
-                --------------------------------------------------
-                  | 1. MENU | 2. Your Cart | 3. Enter the show | 
-                --------------------------------------------------
-                ==================================================
+                ==================== WELCOME TO VENDOR ======================
+                -------------------------------------------------------------
+                | 1. MENU | 2. Your Cart | 3. Enter the show | 0. MAIN MENU |
+                -------------------------------------------------------------
+                =============================================================
                   """)
         
         choice = input("Select your choice: ")
         
         if choice == "1":
-            menu(main_crew, snack_drinks, merch,cart)
+            menu(main_crew, snack_drinks, merch,all_product,cart)
         elif choice == "2":
-            view_cart(cart)
-        #elif choice == "3":
-            #enter_the_show()
+            view_cart(cart, all_product)
+            
+        elif choice == "3":
+            if len(cart) > 0:
+                print("Please complete payment before leaving.... Thank you !")
+            else: return enter_the_show()
 
-#---------------------------------------------------------------------------------------------------------------------------------------------
+        elif choice == "0":
+            return "MAIN"
+        
+def store_sales_data(sales):
+    with open("vendor.txt", "w") as file:
+        for product, info in sales.items():
+            file.write(f"{product} | {info['quantity']} | ${info['sale']:.2f}\n")
+            
+#------------------------Additional Features------------------------------------------------------------------------------------------------
+def enter_the_show():
+    while True:
+        print("""
+                                        WELCOME TO
+        
+                                ♫★YEAR END FESTIVAL 2026★♫
+                                    CIS COMPANY © 2026
+        """)
+        
+        print()
+        print("    |                    |                      |                   |")
+        print("    |  1 - SCHEDULE      | T - WHO IS           |     2 - VENDOR    |")
+        print("    |                    |     PERFORMING...?   |                   |")
+        print("    |                    |                      |                   |")
+        print("    |                    | 0 - MAIN MENU        |                   |")
+        print("    |                    |                      |                   |")
+            
+        print()
+        
+        choice = input("Hi dear ~ What can we help you?: ").upper()
+        
+        if choice == "1":
+            view_lineup(performers)
+        elif choice == "T":
+            check_timer(performers)
+        elif choice == "2":
+            return vendor_management()
+        elif choice == "0":
+            return "MAIN"
+        else:
+            print("INVALID OPTION. PLEASE TRY AGAIN.")
+            
+def calculate_total_sales():
 
+    total_vendor_sales = 0
+    total_ticket_sales = 0
+
+    with open("vendor.txt", "r") as file:
+        for line in file:
+
+            data = line.strip().split("|")
+            
+            sale = float(data[-1].strip().replace("$", ""))
+
+            total_vendor_sales += sale
+            
+    with open("tickets.txt", "r") as file:
+        for line in file:
+            
+            data = line.strip().split("|")
+            
+            sale = float(data[4].strip().replace("$",""))
+            
+            total_ticket_sales += sale
+            
+    return total_ticket_sales, total_vendor_sales
+
+def count_ticket_sold_attend():
+
+    count_sold = 0
+    count_attended = 0
+
+    with open("tickets.txt", "r") as file:
+        for line in file:
+
+            data = line.strip().split("|")
+
+            if len(data) == 7 and data[5].strip() == "PAID":
+                count_sold += 1
+            if data[-1].strip().upper() == "ATTENDED":
+                count_attended += 1
+    
+    return count_attended, count_sold
+
+def dash_board(total_ticket_sales, total_vendor_sales,count_attended, 
+               count_sold, performers, stage_list, vendor_list ):
+    fee = calculate_total_fee(performers)
+    total_venue = (total_vendor_sales + total_vendor_sales) - fee
+
+    print("=" * 50)
+
+    print("\n----------- FINANCIAL OVERVIEW -----------")
+    print(f"Ticket Sales       : ${total_ticket_sales:,.2f}")
+    print(f"Vendor Sales       : ${total_vendor_sales:,.2f}")
+    print(f"Total Performer Fee: ${fee:,.2f}")
+    print("-" * 50)
+    print(f"NET REVENUE        : ${total_venue:,.2f}")
+
+    print("\n----------- TICKET OVERVIEW --------------")
+    print(f"Tickets Sold       : {count_sold}")
+    print(f"People Attended    : {count_attended}")
+
+    print("\n----------- CONCERT OVERVIEW -------------")
+    print(f"Total Performers   : {len(performers)}")
+    print(f"Total Stages       : {len(stage_list)}")
+    print(f"Total Vendors      : {len(vendor_list)}")
+
+    print("=" * 50)
+    return
+
+            
+    
+#-------------------------------------------------------------------------------------------------
 def main():
     while True:
         main_menu()
@@ -1095,14 +1251,30 @@ def main():
             check_ticket()
         elif choice == "2":
             get_ticket()
+            
         elif choice == "3":
             print("==== Please show your Ticket before entering Vendor ... ===")
             time.sleep(1)
-            check_ticket()      
+            signal = check_ticket() 
+            if signal == "MAIN":
+                continue  
+               
         elif choice == "4":
             staff(performers)
+            
+        elif choice == "5":
+            signal = enter_the_show()
+            if signal == "MAIN":
+                continue
+            
         elif choice == "0":
+            total_ticket_sales, total_vendor_sales = calculate_total_sales()
+            count_attended, count_sold = count_ticket_sold_attend()
+            
+            dash_board(total_ticket_sales, total_vendor_sales,count_attended, 
+               count_sold, performers, stage_list, vendor_list )
             break
+        
      
 if __name__ == "__main__":
     main()
