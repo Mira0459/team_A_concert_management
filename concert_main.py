@@ -40,7 +40,7 @@ performers = [
 stage_list = [
     {"Stage Name": "Main Stage",
      "Capacity": 25,
-     "Location": "Outdoor Area", }
+     "Location": "Outdoor Area",}
 ]
 
 vendor_list = [ "main_crew", "snack&drinks", "merchandise"]
@@ -101,6 +101,8 @@ def input_update_stage():
     print()
     print("======================================")
     return input("Select your option: ").strip().upper()
+
+
 def update_stage (stage_list):
     choice = input_update_stage()
     while True:
@@ -126,6 +128,7 @@ def update_stage (stage_list):
 def add_stage(stage_list, name, capacity, location):
     new_stage = {"Stage Name": name, "Capacity": capacity, "Location": location}
     stage_list.append(new_stage)
+    
 def remove_stage(stage_list, name):
     for stage in stage_list[:]:
         if stage["Stage Name"].lower() == name:
@@ -138,14 +141,6 @@ def view_perfom_schedule(performers):
         print(f"Time: {performer['time']}")
         print("----------------------")
     
-def get_perform_dict ():
-
-    performer = {}
-    with open ("scan_singer.txt") as file:
-        for line in file:
-            ( key , val ) = line.split()
-            performer[int(key)] = val
-    return performer
 
 def stage_management(performers):
     while True:
@@ -350,7 +345,6 @@ FUN - Festival Explorer
                 return
         break
 
-#---------------------------------------------------
     if seat in available_seats:
         if seat.startswith("A"):
             price = 99
@@ -807,8 +801,6 @@ def menu (main_crew, snack_drinks, merch,all_product,cart): # show the menu
             print("Not Exist.")    
     
     
-
-
 def food_data():
     main_crew = {
         "Pizza": {"Price": 5, "Quantity": 50},
@@ -1025,11 +1017,10 @@ def checkout(cart,sales):
             # Update sales's data
             if name not in sales:
                 sales[name] = {"quantity": 0, "sale": 0}
+                
             sales[name]["quantity"] += quantity
             sales[name]["sale"] += subtotal
             
-    
-
         print("-" * 45)
         print(f"TOTAL PAYMENT: {total} VND")
         print("=" * 45)
@@ -1104,6 +1095,8 @@ def view_cart(cart, all_product):
 
         else:
             print("Invalid choice!")
+            
+            
 def vendor_management():
     
     all_product = food_data()
@@ -1134,11 +1127,13 @@ def vendor_management():
         elif choice == "0":
             return "MAIN"
         
+        
 def store_sales_data(sales):
     with open("vendor.txt", "w") as file:
         for product, info in sales.items():
             file.write(f"{product} | {info['quantity']} | ${info['sale']:.2f}\n")
             
+
 #------------------------Additional Features------------------------------------------------------------------------------------------------
 def enter_the_show():
     while True:
