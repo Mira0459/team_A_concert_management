@@ -324,7 +324,6 @@ FUN - Festival Explorer
 
     while True:
         seat = input("Input Your Comfort Seat: ").strip().upper()
-        print("\n")
 
         if seat not in available_seats:
             print("\nINVALID SEAT! PLEASE SELECT AGAIN.")
@@ -340,16 +339,17 @@ FUN - Festival Explorer
 
         if seat in seat_sold:
             remaining = [ s for s in available_seats if s not in sold_seat]
-            print("==============================================================")
+            print("\n==============================================================")
             print("\n                     SEAT UNAVAILABLE\n")
             print("==============================================================\n")
             print(f"SORRY! SEAT [{seat}] HAS ALREADY BEEN SOLD.")
             print(f"REMAINING AVAILABLE SEATS ({len(remaining)} left):")
             print(", ".join(remaining))
             print(" ")
-            print("==============================================================")
+            print("==============================================================\n")
             
             retry = (input("DO YOU WANT TO CHOOSE ANOTHER SEAT? (Y/N): ").strip().upper())
+            print("\n")
             if retry == "Y":
                 display_seats()
                 continue
